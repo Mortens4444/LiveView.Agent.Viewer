@@ -1,0 +1,48 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:fw="http://wixtoolset.org/schemas/v4/wxs/firewall"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui"
+     xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util">
+
+  <Package Name="LiveView Agent Viewer"
+           Manufacturer="Mortens"
+           Version="!(bind.fileVersion.ViewerExe)"
+           UpgradeCode="3f0a6c52-8c1d-4a0e-9b7e-5d2f4c8e1a73">
+    <MajorUpgrade DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <!-- The name of the icon of a shortcut has to end like the file that it starts. -->
+    <Icon Id="Viewer.exe" SourceFile="..\LiveView.Agent.Viewer\Viewer.ico" />
+    <Property Id="ARPPRODUCTICON" Value="Viewer.exe" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/Mortens4444/LiveView.Agent.Viewer" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="LiveView Agent Viewer" />
+    </StandardDirectory>
+
+    <Feature Id="Viewer">
+      <Files Directory="INSTALLFOLDER" Include="$(ViewerFiles)\**">
+        <Exclude Files="$(ViewerFiles)\LiveView.Agent.Viewer.exe" />
+      </Files>
+      <Component Directory="INSTALLFOLDER">
+        <File Id="ViewerExe" Source="$(ViewerFiles)\LiveView.Agent.Viewer.exe" KeyPath="yes">
+          <Shortcut Id="ViewerShortcut" Directory="ProgramMenuFolder" Name="LiveView Agent Viewer" Icon="Viewer.exe" Advertise="yes" />
+        </File>
+        <!-- The phone connects to the viewer. Only from the own network, and not when that is a public one. -->
+        <fw:FirewallException Id="ViewerFirewallException" Name="LiveView Agent Viewer" Program="[#ViewerExe]" Protocol="tcp" Profile="private" Scope="localSubnet" />
+      </Component>
+    </Feature>
+
+    <ui:WixUI Id="WixUI_Minimal" />
+    <WixVariable Id="WixUILicenseRtf" Value="License.rtf" />
+
+    <!-- "Start" checkbox on the last page. The viewer is started by the user, not by the elevated installer. -->
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Start LiveView Agent Viewer" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
+    <Property Id="WixShellExecTarget" Value="[#ViewerExe]" />
+    <CustomAction Id="StartViewer" BinaryRef="Wix4UtilCA_X64" DllEntry="WixShellExec" Impersonate="yes" />
+    <UI>
+      <Publish Dialog="ExitDialog" Control="Finish" Event="DoAction" Value="StartViewer" Condition="WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1 AND NOT Installed" />
+    </UI>
+  </Package>
+
+</Wix>

@@ -1,0 +1,23 @@
+<Project Sdk="WixToolset.Sdk/5.0.2">
+
+  <PropertyGroup>
+    <Platform>x64</Platform>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <OutputName>LiveViewAgentViewerSetup</OutputName>
+    <ViewerFiles>$(MSBuildProjectDirectory)\obj\viewer</ViewerFiles>
+    <DefineConstants>ViewerFiles=$(ViewerFiles)</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="WixToolset.Firewall.wixext" Version="5.0.2" />
+    <PackageReference Include="WixToolset.UI.wixext" Version="5.0.2" />
+    <PackageReference Include="WixToolset.Util.wixext" Version="5.0.2" />
+  </ItemGroup>
+
+  <!-- With the .NET runtime in it: nothing else has to be installed on the computer. -->
+  <Target Name="PublishViewer" BeforeTargets="BeforeBuild">
+    <RemoveDir Directories="$(ViewerFiles)" />
+    <Exec Command="dotnet publish &quot;$(MSBuildProjectDirectory)\..\LiveView.Agent.Viewer\LiveView.Agent.Viewer.csproj&quot; -c Release --self-contained true -p:DebugType=none -o &quot;$(ViewerFiles)&quot; -nologo -v q" />
+  </Target>
+
+</Project>

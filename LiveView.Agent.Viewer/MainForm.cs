@@ -23,6 +23,7 @@ public sealed class MainForm : Form
     public MainForm()
     {
         Text = "LiveView Agent Viewer";
+        Icon = Icon.ExtractAssociatedIcon(Environment.ProcessPath!);
         ClientSize = new Size(480, 720);
         MinimumSize = new Size(360, 400);
 

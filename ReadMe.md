@@ -2,6 +2,12 @@
 
 A minimal Windows application that shows the camera of an Android phone running the **LiveView Agent** app, without [LiveView](https://github.com/Mortens4444/LiveView).
 
+## Installation
+
+Download `LiveViewAgentViewerSetup.msi` from the [latest release](https://github.com/Mortens4444/LiveView.Agent.Viewer/releases/latest), and run it (64-bit Windows 10 or 11). Nothing else has to be installed, the .NET runtime is in it. It puts the viewer into the Start menu, and lets the phone in through the Windows firewall on private networks. The viewer can be removed in the Settings of Windows, like any other application.
+
+The installer is not signed, so Windows warns about an unknown publisher when it starts.
+
 ## Usage
 
 1. Start the viewer on a computer that is on the same network as the phone.
@@ -10,7 +16,7 @@ A minimal Windows application that shows the camera of an Android phone running 
 
 The viewer remembers the port and the password (encrypted for the Windows user). To change them, press **Stop**, and type the new ones on the phone too.
 
-- When the phone cannot connect, let the port in once, in PowerShell as administrator: `New-NetFirewallRule -DisplayName 'LiveView Agent Viewer' -Direction Inbound -Protocol TCP -LocalPort 4444 -Profile Private -RemoteAddress LocalSubnet -Action Allow`
+- When the phone cannot connect to a viewer that was started without the installer, let the port in once, in PowerShell as administrator: `New-NetFirewallRule -DisplayName 'LiveView Agent Viewer' -Direction Inbound -Protocol TCP -LocalPort 4444 -Profile Private -RemoteAddress LocalSubnet -Action Allow`
 - Port 4444 is the one of LiveView: when LiveView runs on the same computer, choose another one, e.g. 4450.
 - One phone is shown at a time: the one that connected last.
 - The app has to stay in the foreground on the phone, Android takes the camera away from it otherwise.
@@ -28,6 +34,14 @@ dotnet run --project LiveView.Agent.Viewer
 ```
 
 It needs the .NET 10 SDK or a newer one, on 64-bit Windows. The packages that are not on nuget.org are in the `packages` folder.
+
+The installer (it needs nothing more, the WiX Toolset comes from nuget.org):
+
+```
+dotnet build LiveView.Agent.Viewer.Installer -c Release
+```
+
+The result is `LiveView.Agent.Viewer.Installer\bin\x64\Release\LiveViewAgentViewerSetup.msi`.
 
 ## License
 
